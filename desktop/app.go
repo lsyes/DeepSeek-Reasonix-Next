@@ -434,8 +434,11 @@ type App struct {
 	// startupReady records that React rendered and the host bridge heartbeat
 	// succeeded. DOM navigation alone is not application health.
 	startupReady atomic.Bool
-	// hostShell is non-nil only under the Electron shell (--host-rpc).
+	// hostShell is non-nil only under the legacy host RPC transport.
 	hostShell *hostShellBridge
+	// nativeTray is installed by the MyGo native shell; when set it replaces
+	// the systray toolkit with MyGo's pure-Go tray.
+	nativeTray *mygoTrayBridge
 	// browserExecutors are per-tab browser grants over the shell; browserOps is
 	// the durable write ledger shared by all of them. Both lazily created.
 	browserExecMu    sync.Mutex

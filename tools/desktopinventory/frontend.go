@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -36,6 +37,15 @@ var frontendNativeOwner = map[string]string{
 
 func scanFrontend(root string, inv *inventory) error {
 	base := filepath.Join(root, "desktop", "frontend")
+	// The Electron/TypeScript frontend was retired when the desktop moved to
+	// MyGo's native UI; a checkout of the current tree has no frontend to scan
+	// and the frozen inventory renders the same as a baseline checkout.
+	if _, err := os.Stat(filepath.Join(base, "src")); err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
 	var files []string
 	err := filepath.WalkDir(filepath.Join(base, "src"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -55,7 +65,9 @@ func scanFrontend(root string, inv *inventory) error {
 	if err != nil {
 		return err
 	}
-	files = append(files, filepath.Join(base, "index.html"))
+	if _, err := os.Stat(filepath.Join(base, "index.html")); err == nil {
+		files = append(files, filepath.Join(base, "index.html"))
+	}
 	sort.Strings(files)
 
 	native := map[string]string{}

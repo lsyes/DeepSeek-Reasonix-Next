@@ -1,15 +1,13 @@
-// Command reasonix-desktop is the Reasonix desktop service: the Go-side
-// control.Controller and platform integrations, driven by the Electron shell
-// over the desktop host protocol (--host-rpc on stdin/stdout). A plain launch
-// bootstraps the Electron shell installed beside this binary (app/) and exits;
-// the shell then restarts this binary as its --host-rpc service. It lives in a
-// nested module (reasonix/desktop) so the desktop build never touches the
-// CLI's CGO_ENABLED=0 single-static-binary guarantee, while still importing
-// the same internal/* kernel.
+// Command reasonix-desktop is the Reasonix desktop application: the Go-side
+// control.Controller and platform integrations hosted in a MyGo native-UI
+// window. The frontend is drawn by MyGo in this process (package ui), so no
+// Electron shell, webview or TypeScript bundle is needed. The legacy --host-rpc
+// service mode remains for tests and headless automation. It lives in a nested
+// module (reasonix/desktop) so the desktop build never touches the CLI's
+// single-binary guarantee, while still importing the same internal/* kernel.
 package main
 
 import (
-	"fmt"
 	"os"
 	"strings"
 
@@ -79,8 +77,5 @@ func main() {
 	if maybeRelaunchIfSuperseded() {
 		return
 	}
-	exitIfShellBootstrapped(os.Args[1:])
-
-	fmt.Fprintln(os.Stderr, "reasonix-desktop: no Electron desktop shell (app/) is installed beside this binary; reinstall Reasonix or run the packaged desktop app")
-	os.Exit(1)
+	runDesktopGUI()
 }

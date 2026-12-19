@@ -10,13 +10,13 @@ Every entry carries one class: `keep-business` keeps its Go implementation and c
 | native-call | 0 | 0 | 0 | 0 |
 | event | 17 | 0 | 0 | 17 |
 | frontend-native | 0 | 0 | 0 | 0 |
-| frontend-event | 10 | 0 | 0 | 10 |
-| css-marker | 11 | 0 | 0 | 11 |
+| frontend-event | 0 | 0 | 0 | 0 |
+| css-marker | 0 | 0 | 0 | 0 |
 | persistence | 22 | 0 | 0 | 22 |
 | shell-file | 1 | 39 | 4 | 44 |
 | artifact | 5 | 0 | 0 | 5 |
 | ci-job | 28 | 0 | 0 | 28 |
-| **all** | | | | **923** |
+| **all** | | | | **902** |
 
 ## Desktop commands (Go `App` methods bound to the UI)
 
@@ -845,32 +845,11 @@ Every entry carries one class: `keep-business` keeps its Go implementation and c
 
 | Name | Detail | Location | Class | New owner |
 | --- | --- | --- | --- | --- |
-| `InboxChanged` |  | desktop/frontend/src/lib/inboxEvents.ts:12 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `app:open-settings` |  | desktop/frontend/src/app-runtime/useNativeSettingsEvent.ts:13 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `config:load-warnings` |  | desktop/frontend/src/lib/useConfigLoadWarnings.ts:46 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `desktop:resync` |  | desktop/frontend/src/lib/controllerEventRecovery.ts:32 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `desktop:shell-status` |  | desktop/frontend/src/components/DesktopCloseBehaviorHint.tsx:29 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `history-index:changed-v1` |  | desktop/frontend/src/lib/useHistoryCatalog.ts:111 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `project-tree:changed-v2` |  | desktop/frontend/src/lib/sessionCatalogBridge.ts:17 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `project-tree:runtime-changed` |  | desktop/frontend/src/lib/projectTreeRuntime.ts:181 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `remote-tab:updated` |  | desktop/frontend/src/lib/runtimeStateSync.ts:74 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
-| `runtime-state:changed` |  | desktop/frontend/src/lib/runtimeStateSync.ts:63 | keep-business (保留业务实现) | `desktopHost().events.on, same payload` |
 
 ## Shell CSS markers
 
 | Name | Detail | Location | Class | New owner |
 | --- | --- | --- | --- | --- |
-| `--reasonix-draggable` |  | desktop/frontend/src/app-runtime/useAppChromeCommands.ts | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/components/ChatTranscript.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/components/ComposerWorkspaceContextBar.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/components/ManagementPageShell.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/components/ScrollDiagnosticPanel.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/components/SettingsPanel.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/components/SettingsSelect.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/custom/features/heartbeat/heartbeat.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `--reasonix-draggable` |  | desktop/frontend/src/styles.css | keep-business (保留业务实现) | rewritten to -webkit-app-region by scripts/shell-css.mjs for the Electron bundle |
-| `data-native-drop-target` |  | desktop/frontend/src/components/Composer.tsx | keep-business (保留业务实现) | `native.onFilesDropped (HTML5 drop + getPathForFile)` |
-| `data-native-drop-target` |  | desktop/frontend/src/lib/desktopHost.ts | keep-business (保留业务实现) | `native.onFilesDropped (HTML5 drop + getPathForFile)` |
 
 ## Persisted desktop files
 

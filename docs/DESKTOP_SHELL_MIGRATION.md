@@ -3,9 +3,12 @@
 [简体中文](DESKTOP_SHELL_MIGRATION.zh-CN.md)
 
 This record preserves the Wails-to-Electron decision, migration evidence, and
-remaining acceptance items. The current implementation uses Electron, a Go
-desktop service, and React; the Wails entry point and build dependencies have
-been removed. Migration phases and baseline commands below describe that
+remaining acceptance items. **It is historical:** the Electron shell, the
+TypeScript/React renderer and its packaging were later removed when the desktop
+moved to MyGo's pure-Go native UI (`desktop/native_app.go`, `desktop/native_ui*.go`).
+The Go desktop service and the App command surface remain; current development
+docs are [desktop/README.md](../desktop/README.md) and
+[desktop/AGENTS.md](../desktop/AGENTS.md). Migration phases and baseline commands below describe that
 transition, not the routine development workflow. For current work, use
 [Contributing](../CONTRIBUTING.md), [the host protocol](DESKTOP_HOST_PROTOCOL.md),
 and [the generated entry-point inventory](desktop-migration/INVENTORY.md).

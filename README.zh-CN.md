@@ -124,15 +124,17 @@ make cross      # -> dist/（darwin|linux|windows × amd64|arm64）
 
 #### 桌面端
 
-桌面端构建额外需要 **Node 24+ 和 pnpm 10**（`npm install -g pnpm@10`），
-用于前端与 Electron 壳：
+桌面端使用 MyGo 原生 UI，完全用 Go 编写；不需要 Node、Bun、Electron 或系统
+WebView。需要 Go 1.27.3 以上：
 
 ```sh
-scripts/desktop-build.sh darwin/arm64 v0.0.0-dev   # 每次构建一个平台
+cd desktop
+go run .                 # 从源码启动
+go tool mygo build       # 在 build/native 下生成安装包
 ```
 
-无需安装系统 WebView 依赖：Electron 壳自带 Chromium。详见
-[桌面端构建指南](desktop/README.md#prerequisites)。
+原来的 TypeScript/Electron 前端已删除。架构、测试以及暴露完整桌面后端能力的
+命令控制台见 [桌面端指南](desktop/README.md)。
 
 ## 快速开始
 

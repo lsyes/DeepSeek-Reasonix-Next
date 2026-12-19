@@ -1,65 +1,53 @@
 # Desktop agent notes
 
-Desktop Go is a separate module; root Go tests do not cover it.
+Desktop Go is a separate module; root Go tests do not cover it. The desktop
+window is MyGo native UI, written in Go; there is no React/Electron frontend.
 
-For changes affecting transcript viewport, scrolling, loaded history, or
-delayed geometry work, read the
-[transcript scroll and history contract](../docs/TRANSCRIPT_SCROLL_CONTRACT.md)
-([中文](../docs/TRANSCRIPT_SCROLL_CONTRACT.zh-CN.md)).
-It preserves single-writer ownership, generation isolation, reader intent,
-bounded rendering, the bounded reading window, and deterministic regression
-requirements.
+## Architecture
 
-Other Desktop work does not require the scroll-specific procedure.
+- `native_app.go` starts the MyGo application: window, menu, lifecycle,
+  single-instance lock, quit/shutdown coordination and window-state tracking.
+- `native_ui.go` owns the UI state (signals), the runtime-event bridge
+  (`runtimeEventsEmitFallback` → `nativeUI.handleRuntimeEvent`) and the actions
+  that call `App` methods in goroutines.
+- `native_ui_views.go` builds the view tree with `package ui` and `style`: it
+  runs once per window; properties bind to signals.
+- `mygo_host.go` implements the existing `nativeHost` interface with MyGo
+  windows, dialogs, clipboard/shell calls and screens.
+- `App` remains the single business owner. `nativeHost` is the only route from
+  business code to window/dialog surfaces. The `--host-rpc` stdio transport
+  and `internal/hostrpc` stay for headless automation and their tests.
 
-## Natural-flow chat
+Rules that matter for UI changes:
 
-The transcript uses ChatSource and ChatScrollController. It has one natural-flow
-implementation for local and remote sessions. Do not restore the retired
-window adapter, measurement ledger, geometry revision loop or logical selection.
+- Never write signals while a view is being made. Write them in handlers,
+  `ui.Watch` apply functions, or via `win.Update`. Views read mutable state
+  through bindings/functions; a direct `signal.Get()` in the view body reads
+  once and MyGo reports it as an issue (`ui.Tester.Untracked`).
+- App methods can block. Call them from goroutines, then post results with
+  `win.Update`. The event bridge already runs off the main thread and moves
+  updates to the main thread.
+- Events are routed by tab ID (`wireEventTab`); only the active tab's
+  `agent:event` frames mutate the transcript. Do not let another tab leak in.
+- `turn_done` reloads durable history after a short delay. Do not set the
+  running state optimistically on submit; `turn_started`/`turn_done` own it.
+- Rows are keyed by stable identities (message/tool IDs), never positions.
+  Streaming updates only signals of the owning row.
+- Model/settings/commands surfaces use the same `App` methods as before; do not
+  add a second business layer to the UI.
+- The retired Wails/Electron instructions about React state, browser scroll
+  writers and pnpm tests do not apply. `mygo vet` and the Go tests are the
+  gates.
 
-- Stable node keys derive from message/call identities, never array positions.
-  Streaming and settlement update the same assistant host; unchanged node and
-  order snapshots retain their references.
-- Business state remains in the controller/history owners. ChatSource is a
-  reconstructable view projection. Structural changes batch in microtasks;
-  existing controller frame batching owns stream publication.
-- Only frontend/src/lib/transcriptViewportWriter.ts writes the chat viewport.
-  ChatScrollController owns programmatic follow, reader anchoring and navigation.
-  Native input is never synthesized or prevented to keep the tail pinned.
-- A small upward reader movement releases follow even inside the 24px bottom
-  threshold. Prepend and resize preserve a stable node plus viewport offset.
-  Old observers, requests and callbacks cannot act on a replaced session.
-- Markdown, tables and loaded history use document flow. Parsing may be lazy,
-  but must not create a nested virtual vertical scroller. Collapsed
-  process/tool bodies are mounted on demand.
-- History is a bounded reading window, not an ever-growing list. The resident
-  store keeps a small number of adjacent pages (`windowMaxPages`, default 3 of
-  32-message pages) per session, including the active one: paging past that
-  reclaims a page from the end the reader is moving away from and re-fetches
-  it on demand. Nothing is deleted — the persisted session is authoritative —
-  and the reclaimed direction stays reachable through its cursor. Do not add a
-  path that holds every loaded page resident, and do not treat "all history is
-  mounted" as a correctness property; assert reachability and bounded
-  residency instead.
-- Paging is bidirectional. `loadOlder`/`loadNewer` reclaim from the opposite
-  end and hand the caller the ids to drop; a caller that ignores them will
-  render rows the store has already released. Window cursors pin a fixed
-  snapshot: appends keep them valid, a storage replacement answers
-  `stale_cursor`, and a cursor the server cannot read is that same typed
-  answer rather than a transport error.
-- History reads route by the tab's binding identity, never by the result of a
-  failed call: a local error must not be answered by a remote service holding
-  a different session. A remote service that never negotiated
-  `history-window-v1` answers with the typed `unsupported` status and keeps
-  its protocol-7 pages.
-- No geometry snapshots are stored in React state. Layout observers must
-  converge without a render/measurement feedback loop.
-- Native selection is browser-owned. No cross-window selection overlay or
-  clipboard interception belongs to the chat.
-- Keep draft input, approvals, questions, model controls and the session bridge
-  outside the presentation refactor. Do not change persisted/provider bytes.
-- Run pnpm test:transcript and the applicable browser suite. The primary cases
-  are small reader gestures, stream growth, prepend, disclosure, session change,
-  stale callbacks and unchanged-node render isolation. Do not weaken performance
-  gates to hide regressions.
+## Verification
+
+```sh
+cd desktop
+go tool mygo vet .
+go test -run 'TestNative' .       # view + event reducer against a real turn
+go test .                          # full desktop suite (long)
+```
+
+When adding an `App` method that should be reachable from the old shell
+contract, regenerate the contract snapshot and execute the complete desktop
+suite. `mygo vet` catches native-UI issues such as signals written in a view.

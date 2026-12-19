@@ -39,6 +39,9 @@ func (a *App) startTray() bool {
 	if a.hostShell != nil {
 		return a.hostShell.startTray()
 	}
+	if a.nativeTray != nil {
+		return a.nativeTray.startTray(a)
+	}
 	if !traySupported() {
 		reason := "no_session_bus"
 		if goruntime.GOOS == "darwin" {
@@ -118,6 +121,10 @@ func (a *App) stopTray() {
 		a.hostShell.stopTray()
 		return
 	}
+	if a.nativeTray != nil {
+		a.nativeTray.stopTray(a)
+		return
+	}
 	a.mu.RLock()
 	t := a.tray
 	var end func()
@@ -148,6 +155,10 @@ func (t *desktopTray) stopHealthMonitor() {
 func (a *App) updateTrayLocale(locale string) {
 	if a.hostShell != nil {
 		a.hostShell.updateTrayLocale(locale)
+		return
+	}
+	if a.nativeTray != nil {
+		a.nativeTray.updateTrayLocale(a, locale)
 		return
 	}
 	a.mu.RLock()

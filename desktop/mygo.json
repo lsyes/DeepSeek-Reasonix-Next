@@ -1,0 +1,8 @@
+{
+  "name": "Reasonix",
+  "slug": "reasonix-desktop",
+  "identifier": "com.wails.reasonix-desktop",
+  "version": "0.0.0",
+  "copyright": "Copyright © 2026 Reasonix Contributors",
+  "out": "build/native"
+}

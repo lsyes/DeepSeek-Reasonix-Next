@@ -20,7 +20,9 @@ func TestInventoryIsClassifiedAndCurrent(t *testing.T) {
 	for _, kind := range kindOrder {
 		// native-call and frontend-native tracked the retired shell's direct
 		// bridge calls; both are legitimately empty under the Electron host.
-		if len(counts[kind]) == 0 && kind != kindNativeCall && kind != kindFrontendNative {
+		// The TypeScript frontend itself is retired in the MyGo native-UI
+		// migration, so the frontend event scan is legitimately empty too.
+		if len(counts[kind]) == 0 && kind != kindNativeCall && kind != kindFrontendNative && kind != kindFrontendEvent && kind != kindCSSMarker {
 			t.Errorf("no %s entries discovered", kind)
 		}
 	}

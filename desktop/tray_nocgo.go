@@ -23,18 +23,35 @@ func (a *App) startTray() bool {
 	if a.hostShell != nil {
 		return a.hostShell.startTray()
 	}
+	if a.nativeTray != nil {
+		return a.nativeTray.startTray(a)
+	}
 	a.setTrayHealth(nil, "unavailable", "native_tray_unavailable")
 	return false
 }
 
 func (a *App) stopTray() {
-	if a != nil && a.hostShell != nil {
+	if a == nil {
+		return
+	}
+	if a.hostShell != nil {
 		a.hostShell.stopTray()
+		return
+	}
+	if a.nativeTray != nil {
+		a.nativeTray.stopTray(a)
 	}
 }
 
 func (a *App) updateTrayLocale(locale string) {
-	if a != nil && a.hostShell != nil {
+	if a == nil {
+		return
+	}
+	if a.hostShell != nil {
 		a.hostShell.updateTrayLocale(locale)
+		return
+	}
+	if a.nativeTray != nil {
+		a.nativeTray.updateTrayLocale(a, locale)
 	}
 }

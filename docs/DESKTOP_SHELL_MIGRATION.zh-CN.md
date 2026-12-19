@@ -2,8 +2,11 @@
 
 [English](DESKTOP_SHELL_MIGRATION.md)
 
-本文保留 Wails 到 Electron 的架构决策、迁移证据和待完成验收项。当前实现使用
-Electron、Go 桌面服务和 React；Wails 入口及构建依赖已经移除。下文的迁移阶段和
+本文保留 Wails 到 Electron 的架构决策、迁移证据和待完成验收项。**这些内容是
+历史记录：** Electron 壳、TypeScript/React 渲染层及其打包流程后来在桌面端迁移到
+MyGo 纯 Go 原生 UI 时被移除（见 `desktop/native_app.go`、`desktop/native_ui*.go`）。
+Go 桌面服务和 App 命令接口仍然保留；当前开发文档见
+[desktop/README.md](../desktop/README.md) 和 [desktop/AGENTS.md](../desktop/AGENTS.md)。下文的迁移阶段和
 基线命令描述这次转换，不作为日常开发流程。当前开发请参阅
 [贡献指南](../CONTRIBUTING.md)、[宿主协议](DESKTOP_HOST_PROTOCOL.zh-CN.md)和
 [生成的入口清单](desktop-migration/INVENTORY.md)。移除旧壳并不表示所有平台验收

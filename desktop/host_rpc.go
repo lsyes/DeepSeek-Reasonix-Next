@@ -31,7 +31,6 @@ import (
 const (
 	hostRPCFlag      = "--host-rpc"
 	emitContractFlag = "-emit-contract"
-	contractTSFile   = "desktopContract.generated.ts"
 	contractJSONFile = "desktopContract.generated.json"
 
 	desktopWindowMinWidth       = 760
@@ -72,8 +71,10 @@ func emitContractDir(args []string) (string, bool) {
 	return "", false
 }
 
-// emitContract writes the TypeScript and JSON contract files into dir from
-// the App type alone; no App instance or runtime is constructed.
+// emitContract writes the JSON contract snapshot and command ownership
+// metadata from the App type alone; no App instance or runtime is constructed.
+// The snapshot is the retained contract for the headless --host-rpc transport
+// and the in-process command console; the Electron/TypeScript shell is gone.
 func emitContract(dir string) error {
 	return emitHostContract(dir, dir)
 }
@@ -91,10 +92,7 @@ func emitHostContract(dir, ownersDir string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	var ts, js bytes.Buffer
-	if err := hostrpc.WriteTypeScript(&ts, contract); err != nil {
-		return err
-	}
+	var js bytes.Buffer
 	if err := hostrpc.WriteJSON(&js, contract); err != nil {
 		return err
 	}
@@ -102,11 +100,10 @@ func emitHostContract(dir, ownersDir string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(ownersDir, hostCommandOwnersFile), append(ownerJSON, '\n'), 0o644); err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(dir, contractTSFile), ts.Bytes(), 0o644); err != nil {
-		return err
+	if ownersDir != "" {
+		if err := os.WriteFile(filepath.Join(ownersDir, hostCommandOwnersFile), append(ownerJSON, '\n'), 0o644); err != nil {
+			return err
+		}
 	}
 	return os.WriteFile(filepath.Join(dir, contractJSONFile), js.Bytes(), 0o644)
 }

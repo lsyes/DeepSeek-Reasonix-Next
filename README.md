@@ -133,15 +133,18 @@ make cross      # -> dist/ (darwin|linux|windows × amd64|arm64)
 
 #### Desktop
 
-The desktop build additionally requires **Node 24+ and pnpm 10**
-(`npm install -g pnpm@10`) for the frontend and the Electron shell:
+The desktop app uses MyGo's native UI, written in Go; no Node, Bun, Electron or
+system webview is needed. With Go 1.27.3+:
 
 ```sh
-scripts/desktop-build.sh darwin/arm64 v0.0.0-dev   # one platform per run
+cd desktop
+go run .                 # launch from source
+go tool mygo build       # package apps under build/native
 ```
 
-No platform webview dependencies are needed — the shell ships its own
-Chromium. See the [desktop build guide](desktop/README.md#prerequisites).
+The old TypeScript/Electron frontend has been removed. See the
+[desktop guide](desktop/README.md) for the native-UI architecture, tests and
+the command console that exposes the full desktop backend.
 
 ## Quick start
 

@@ -738,7 +738,9 @@ func TestFetchManifestSkipsMalformedSuccessfulResponse(t *testing.T) {
 		calls = append(calls, req.URL.String())
 		manifest := validDesktopManifest(t, "stable", "v1.18.0")
 		if strings.Contains(req.URL.Path, "/latest/") {
-			delete(manifest.Platforms, update.CurrentPlatform())
+			// Delete a required platform asset so the 200 body is malformed
+			// regardless of the architecture running the test.
+			delete(manifest.Platforms, requiredDesktopUpdaterAssets[0].key)
 		}
 		body, err := json.Marshal(manifest)
 		if err != nil {

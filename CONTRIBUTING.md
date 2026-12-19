@@ -82,7 +82,7 @@ REASONIX_HOME=/tmp/reasonix-dev go run ./cmd/reasonix
 **Desktop**
 
 ```bash
-scripts/desktop-build.sh darwin/arm64 v0.0.0-dev   # one platform per run
+cd desktop && REASONIX_HOME=/tmp/reasonix-dev go run .
 ```
 
 On Windows, use `$env:REASONIX_HOME` in PowerShell or `set REASONIX_HOME=` in
@@ -137,10 +137,9 @@ checks only when new changes or unresolved risks justify it.
 When adding an internal import, check the target package's test imports for a
 reverse dependency and run the target package tests to catch setup cycles.
 
-Desktop transcript scroll and history changes follow the
-[scroll and history contract](docs/TRANSCRIPT_SCROLL_CONTRACT.md), including the
-single writer, the bounded reading window, and deterministic regression cases via
-`pnpm test:transcript` in `desktop/frontend/`.
+Desktop is MyGo native UI now; its view/event state rules and test gates are in
+[desktop/AGENTS.md](desktop/AGENTS.md). The retired React transcript scroll
+contract no longer applies to the desktop app.
 
 Keep correctness gates deterministic. Prove concurrency and lifecycle ordering
 with channels, injected clocks, state transitions, or emitted events instead of
